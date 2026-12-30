@@ -1,7 +1,8 @@
 class ReviewsController < ApplicationController
+	before_action :authenticate_user!
 	before_action :find_book
 	before_action :find_review, only: [:edit, :update, :destroy]
-	before_action :authenticate_user!, only: [:new, :edit]
+	before_action :require_owner!, only: [:edit, :update, :destroy]
 
 	def new
 		@review = Review.new
@@ -22,9 +23,6 @@ class ReviewsController < ApplicationController
 	end
 
 	def edit
-		if @review.user_id != current_user.id
-			redirect_to root_url
-		end
 	end
 
 	def update
@@ -55,7 +53,18 @@ class ReviewsController < ApplicationController
 		end
 
 		def find_review
-			@review = Review.find(params[:id])
+			@review = @book.reviews.find(params[:id])
+		end
+
+		# only the author may change or delete a review
+		def require_owner!
+			return if @review.user_id == current_user.id
+
+			if request.xhr?
+				head :forbidden
+			else
+				redirect_to root_url
+			end
 		end
 
 end

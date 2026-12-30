@@ -1,11 +1,15 @@
-# Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 one:
   title: MyString
   description: MyText
   author: MyString
+  user: admin
+  category: one
+  book_request: true
 
 two:
   title: MyString
   description: MyText
   author: MyString
+  user: admin
+  category: two
+  book_request: false

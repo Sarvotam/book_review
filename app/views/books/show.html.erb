@@ -1,3 +1,6 @@
+<% if user_signed_in? && flash[:alert] %>
+	<div class="alert alert-danger"><%= flash[:alert] %></div>
+<% end %>
 <div class="row">
 
 	<div class="col-md-4">
@@ -374,7 +377,9 @@ $(document).ready(function(){
 						
 						for (i = 0; i < res.length; ++i) {
 							// alert(res[i]);
-    						   $("#"+res[i]).removeClass('available').addClass('unavailable');
+							// set the status, not just the colour, so the seat cannot be selected
+							var seat = $('#seat-map').data('seatCharts').seats[res[i]];
+							if (seat) { seat.status('unavailable'); }
 
 						}
 					

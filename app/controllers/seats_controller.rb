@@ -6,16 +6,20 @@ class SeatsController < ApplicationController
   end
 
   def create
-  	@seat= params[:seat]
-  	@seat=@seat.split("||")
-  	@seat.shift
-  	# render plain: params.inspect #seat number view
-    @seat.each do |x|
-      
-  		Seat.create!(book_id: params[:book_id] , user_id: current_user.id , row_col: x)
-  	end
-    redirect_to book_path(params[:book_id])
-  	
+    @book = Book.find(params[:book_id])
+    # the page sends "null,<row>_<col>,<row>_<col>", so drop the first entry
+    @seat = params[:seat].to_s.split(",").drop(1)
+
+    # All or nothing: the unique index on seats rejects any seat already taken,
+    # even when two people book at the same moment.
+    Seat.transaction do
+      @seat.each do |x|
+        Seat.create!(book: @book, user_id: current_user.id, row_col: x)
+      end
+    end
+    redirect_to book_path(@book)
+  rescue ActiveRecord::RecordNotUnique
+    redirect_to book_path(@book), alert: "Sorry, one of those seats has just been booked. Nothing was reserved, please choose again."
   end
 
 

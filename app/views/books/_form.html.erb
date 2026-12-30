@@ -1,5 +1,8 @@
 <%= simple_form_for @book, :html => { :multipart => true } do |f| %>
-	<%= select_tag(:category_id, options_for_select(@categories), :prompt => "Select a category") %>
+	<% if @book.errors.any? %>
+		<div class="alert alert-danger"><%= @book.errors.full_messages.to_sentence %></div>
+	<% end %>
+	<%= select_tag(:category_id, options_for_select(@categories, @book.category_id), :prompt => "Select a category") %>
 	<%= f.file_field :book_img, filename: "Book cover_img" %>
 	<%= f.input :title, label: "Book Title" %>
 	<%= f.input :description %>

@@ -1,24 +1,34 @@
 require 'test_helper'
 
 class ProfilesControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  test "requires login" do
+    get profiles_url
+    assert_redirected_to new_user_session_url
+  end
+
   test "should get index" do
-    get profiles_index_url
+    sign_in users(:one)
+    get profiles_url
     assert_response :success
   end
 
   test "should get edit" do
-    get profiles_edit_url
+    sign_in users(:one)
+    get edit_profile_url(users(:one))
     assert_response :success
   end
 
   test "should get show" do
-    get profiles_show_url
+    sign_in users(:one)
+    get profile_url(users(:one))
     assert_response :success
   end
 
   test "should get update" do
-    get profiles_update_url
+    sign_in users(:one)
+    patch profile_url(users(:one))
     assert_response :success
   end
-
 end
