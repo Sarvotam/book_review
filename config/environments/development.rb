@@ -52,5 +52,6 @@ Paperclip.options[:command_path] = "/usr/local/bin/"
 
   # Use an evented file watcher to asynchronously detect changes in source code,
   # routes, locales, etc. This feature depends on the listen gem.
-  config.file_watcher = ActiveSupport::EventedFileUpdateChecker
+  # File events are not reliably delivered through Docker bind mounts, so poll there.
+  config.file_watcher = ENV['RAILS_IN_DOCKER'] ? ActiveSupport::FileUpdateChecker : ActiveSupport::EventedFileUpdateChecker
 end

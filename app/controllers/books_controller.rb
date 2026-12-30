@@ -3,6 +3,8 @@ class BooksController < ApplicationController
 	before_action :find_book, only: [:show, :edit, :update, :destroy]
 	before_action :authenticate_user!, only: [:new, :edit]
 	before_action :authenticate_admin!, only: [:edit, :update, :destroy, :new]
+	# create and update re-render the form when saving fails
+	before_action :load_categories, only: [:new, :create, :edit, :update]
 
 	def index
 		if params[:category].blank?
@@ -35,7 +37,6 @@ class BooksController < ApplicationController
 	def new
 
 		@book = current_user.books.build
-		@categories = Category.all.map{ |c| [c.name, c.id] }
 	end
 
 	def create
@@ -51,7 +52,6 @@ class BooksController < ApplicationController
 	end
 
 	def edit
-		@categories = Category.all.map{ |c| [c.name, c.id] }
 	end
 
 	def update
@@ -72,6 +72,10 @@ class BooksController < ApplicationController
 
 		def book_params
 			params.require(:book).permit(:title, :description, :author, :category_id, :book_img)
+		end
+
+		def load_categories
+			@categories = Category.all.map{ |c| [c.name, c.id] }
 		end
 
 		def find_book

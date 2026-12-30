@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    ports:
+      # Local machine only. Override the port with: APP_PORT=4000 docker compose up
+      - "127.0.0.1:${APP_PORT:-3001}:3000"
+    # Secrets. Create it once by following .env.example.
+    env_file: .env
+    environment:
+      # The old sqlite3 gem freezes the whole process while waiting for a lock, so
+      # concurrent writes from several threads time out. One thread avoids that.
+      RAILS_MAX_THREADS: "1"
+    volumes:
+      - .:/app
